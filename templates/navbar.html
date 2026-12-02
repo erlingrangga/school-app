@@ -16,7 +16,10 @@
                 <span class="badge bg-secondary">{{.Role}}</span>
             </span>
 
-            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+            <form method="POST" action="/logout" class="m-0">
+                <input type="hidden" name="csrf" value="{{.CSRF}}">
+                <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+            </form>
         </div>
     </div>
 </nav>
