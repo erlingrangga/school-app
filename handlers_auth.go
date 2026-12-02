@@ -77,6 +77,11 @@ func authenticate(username, password string) (s Session, ok bool, err error) {
 }
 
 func loginHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed.", http.StatusMethodNotAllowed)
+		return
+	}
+
 	if _, ok := currentSession(r); ok {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
@@ -145,6 +150,26 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func logoutHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed.", http.StatusMethodNotAllowed)
+		return
+	}
+
+	s, ok := currentSession(r)
+	if !ok {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	if !csrfOK(r, s) {
+		http.Error(
+			w,
+			"403 - Invalid or missing CSRF token.",
+			http.StatusForbidden,
+		)
+		return
+	}
+
 	endSession(w, r)
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
