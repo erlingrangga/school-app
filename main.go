@@ -27,7 +27,7 @@ func main() {
 
 	// Authentication
 	mux.HandleFunc("/login", loginHandler)
-	mux.HandleFunc("/logout", logoutHandler)
+	mux.HandleFunc("POST /logout", logoutHandler)
 
 	// Web pages
 	mux.HandleFunc("GET /{$}", requireLogin(indexHandler))
