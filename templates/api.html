@@ -64,7 +64,9 @@
                                     <th>NIM</th>
                                     <th>Name</th>
                                     <th>Major</th>
-                                    <th></th>
+                                    {{if .User.IsAdmin}}
+                                    <th>Action</th>
+                                    {{end}}
                                 </tr>
                             </thead>
                             <tbody id="rows"></tbody>
@@ -76,10 +78,9 @@
     </div>
 
     <script>
-        // The token the server gave this session.
         const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const isAdmin = {{.User.IsAdmin}};
 
-        // One helper for every API call.
         async function api(method, url, body) {
             const res = await fetch(url, {
                 method: method,
@@ -92,7 +93,9 @@
 
             const data = res.status === 204 ? null : await res.json();
 
-            if (!res.ok) throw new Error(res.status + " " + data.error);
+            if (!res.ok) {
+                throw new Error(res.status + " " + (data?.error || res.statusText));
+            }
 
             return data;
         }
@@ -123,15 +126,18 @@
                 cell(tr, s.name);
                 cell(tr, s.major);
 
-                const td = document.createElement("td");
-                const btn = document.createElement("button");
+                if (isAdmin) {
+                    const td = document.createElement("td");
+                    const btn = document.createElement("button");
 
-                btn.className = "btn btn-danger btn-sm";
-                btn.textContent = "DELETE";
-                btn.onclick = () => removeStudent(s.id);
+                    btn.className = "btn btn-danger btn-sm";
+                    btn.textContent = "DELETE";
+                    btn.onclick = () => removeStudent(s.id);
 
-                td.appendChild(btn);
-                tr.appendChild(td);
+                    td.appendChild(btn);
+                    tr.appendChild(td);
+                }
+
                 tbody.appendChild(tr);
             }
         }
