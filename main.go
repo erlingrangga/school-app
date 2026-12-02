@@ -31,8 +31,10 @@ func main() {
 
 	// Web pages
 	mux.HandleFunc("GET /{$}", requireLogin(indexHandler))
-	mux.HandleFunc("/create", requireLogin(createHandler))
-	mux.HandleFunc("/edit", requireLogin(editHandler))
+	mux.HandleFunc("GET /create", requireLogin(createHandler))
+	mux.HandleFunc("POST /create", requireLogin(createHandler))
+	mux.HandleFunc("GET /edit", requireLogin(editHandler))
+	mux.HandleFunc("POST /edit", requireLogin(editHandler))
 	mux.HandleFunc("POST /delete", requireAdmin(deleteHandler))
 	mux.HandleFunc("/users", requireAdmin(usersHandler))
 
